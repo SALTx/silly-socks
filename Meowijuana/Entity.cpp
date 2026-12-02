@@ -314,27 +314,34 @@ namespace Entity {
 
 	}
 
-	void Player::giveItem(int itemID, int itemCount)
+	// Returns false if the item couldn't be given (inventory full or unknown itemID),
+	// so the caller can decide what to do with it.
+	bool Player::giveItem(int itemID, int itemCount)
 	{
-		for (int i = 0; i < this->getInventorySize(); i++)
+		// First pass: add to an existing stack, wherever it is
+		int existingSlot = findItem(itemID);
+		if (existingSlot != -1)
 		{
-			if (this->getInventoryItem(i) != nullptr)
-			{
-				if (this->getInventoryItem(i)->getID() == itemID)
-				{
-					int count = this->getInventoryItem(i)->getCount();
-					this->getInventoryItem(i)->setCount(count + itemCount);
-					return;
-				}
-			}
-			else
-			{
-				Inventory::Item* item = Inventory::ItemRegistry::createItem(itemID);
-				item->setCount(itemCount);
-				this->setInventoryItem(i, item);
-				return;
-			}
+			Inventory::Item* item = getInventoryItem(existingSlot);
+			item->setCount(item->getCount() + itemCount);
+			return true;
 		}
+
+		// Second pass: no stack yet, so use the first empty slot
+		for (int i = 0; i < getInventorySize(); i++)
+		{
+			if (getInventoryItem(i) != nullptr) continue;
+
+			Inventory::Item* item = Inventory::ItemRegistry::createItem(itemID);
+			if (item == nullptr) return false; // itemID isn't registered
+
+			item->setCount(itemCount);
+			setInventoryItem(i, item);
+			return true;
+		}
+
+		// Inventory is full
+		return false;
 	}
 
 	// -------------------------------------------------------------------------

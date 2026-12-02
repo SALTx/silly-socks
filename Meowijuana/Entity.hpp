@@ -190,7 +190,7 @@ namespace Entity {
 		int findItem(int itemID);
 		void clearInventorySlot(int slot);
 		void freeInventory();
-		void giveItem(int itemID, int itemCount);
+		bool giveItem(int itemID, int itemCount);
 		bool isPlayer() const override { return true; };
 		
 		int getSwingCount() { return weaponSwungCount; };
