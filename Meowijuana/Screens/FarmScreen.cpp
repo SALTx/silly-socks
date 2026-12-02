@@ -522,10 +522,8 @@ void Farm_Free()
 	inv.setPlayer(nullptr);
 
 
-	auto* gerald = localGerald;
-	if (gerald && gerald->getSprite()) {
-		AEGfxTextureUnload(gerald->getSprite()); // unload sprite
-	}
+	// Gerald's texture is unloaded by EntityManager::clear() (it loaded it in init()).
+	// Unloading it here as well was a double-free.
 
 	UIManager::clear();
 	EntityManager::clear();
