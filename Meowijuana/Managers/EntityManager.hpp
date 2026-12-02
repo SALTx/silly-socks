@@ -64,6 +64,9 @@ namespace EntityManager {
 	void drawEnemies(Entity::Player& player, World::worldGrid& Griddy, bool pause);
 	void weaponEnemies(Inventory::Weapon* weapon);
 	bool allEnemiesDead();
+
+	// Creates a weapon and equips it on the player. EntityManager owns it and frees it in clear().
+	Inventory::Weapon* givePlayerWeapon(Entity::Player* player, int itemID);
 }
 
 #endif // ENTITY_MANAGER_HPP

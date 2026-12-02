@@ -15,9 +15,13 @@ namespace EntityManager {
 	SpriteManager::SpriteSheet* playerAttackSpritesheet = nullptr;
 	SpriteManager::SpriteSheet* movementSpritesheet = nullptr;
 
-	// boss sprite
-	AEGfxTexture* bossSprite = nullptr;
-	
+	// Resources EntityManager owns for the current room.
+	// Loaded/created in init() or on demand, released in clear().
+	AEGfxTexture* bossSprite = nullptr;					// shared by every boss
+	AEGfxTexture* enemySprite = nullptr;				// shared by every normal enemy
+	Inventory::Weapon* playerWeapon = nullptr;			// see givePlayerWeapon()
+	Inventory::Weapon* enemyWeapon = nullptr;			// see spawnEnemies()
+
 	
 	Entity::Entity* get(const std::string& name) {
 		auto it = entities.find(name);
@@ -57,19 +61,22 @@ namespace EntityManager {
 	}
 
 	void init(void) {
+		// Already initialized for this room (e.g. init() called twice, or the previous screen
+		// never called clear()). Loading again would leak every texture below.
+		if (get("player") != nullptr) return;
+
 		// initialize the sprite sheet to attack
 		playerAttackSpritesheet = SpriteManager::loadSpriteSheet("playerAttackSpritesheet", "Assets/Images/Items/-sword.png", 297.0f, 117.0f, 99.0f, 117.0f);
 		/*movementSpritesheet = SpriteManager::loadSpriteSheet("playerSpritesheet", "Assets/Images/SpriteSheets/player_spritesheet.png", 160.0f, 160.0f, 40.0f, 40.0f);*/
 
 		// Initialize player
-
-		//TODO: source of one of the memory leaks since theres no internal check to see if the player already exists, so it makes a new uniqueptr for "player"
 		EntityManager::create<Entity::Player>("player", 0.0f, 0.0f, 50.0f, 50.0f, 100.0f, 5.0f, 5.0f);
 
 		auto* player = EntityManager::getPlayer("player");
 
-		// set the boss sprite
+		// Enemy textures: loaded once here and shared, instead of once per enemy
 		bossSprite = AEGfxTextureLoad("Assets/Images/Entities/Enemies/ghost.png");
+		enemySprite = AEGfxTextureLoad("Assets/Images/Entities/Enemies/crab.png");
 
 		player->setSpritesheet("playerSpritesheet", "Assets/Images/SpriteSheets/player_spritesheet.png",
 			160.0f, 160.0f,
@@ -79,8 +86,7 @@ namespace EntityManager {
 		player->setAttackAnimation("playerAttack", "playerAttackSpritesheet", 0, 0, 3, 0.4f, true);
 
 
-		// Initialize NPCs
-		// TODO: another source of memory leaks since this function is called multiple times and creates a unique version of the NPC's everytime you call it
+		// Initialize NPCs (each NPC owns its texture; clear() unloads it)
 		auto* soroor = EntityManager::create<Entity::NPC>("soroor", -500.0f, 50.0f, 50.0f, 50.0f, 100.0f, 0.0f, 5.0f);
 		auto* gerald = EntityManager::create<Entity::NPC>("gerald", -50.0f, 200.0f, 50.0f, 50.0f, 100.0f, 0.0f, 5.0f);
 
@@ -103,33 +109,44 @@ namespace EntityManager {
 
 	void spawnEnemies(int count, float areaW, float areaH, float difficultyMult) {
 		enemies.clear();
-		Inventory::Weapon* eWeapon = dynamic_cast<Inventory::Weapon*>(Inventory::ItemRegistry::createItem(Inventory::ItemID::WOODEN_SWORD));
+
+		// One weapon shared by this room's enemies. Free the previous room's first.
+		delete enemyWeapon;
+		enemyWeapon = dynamic_cast<Inventory::Weapon*>(Inventory::ItemRegistry::createItem(Inventory::ItemID::WOODEN_SWORD));
+
+		bool isBoss = difficultyMult >= 3.0f;
+		float armor = isBoss ? 5.0f : 0.0f;
+		if (isBoss && enemyWeapon) enemyWeapon->setDamage(30.0f);
+
 		for (int i = 0; i < count; i++) {
 
 			// random position within room bounds, with some padding
 			float x = AERandFloat() * areaW - (areaW * 0.5f);
 			float y = AERandFloat() * areaH - (areaH * 0.5f);
 
-			float newArmor = 0.0f;
-			if (difficultyMult >= 3.0f) {
-				newArmor = 5.0f;
-				eWeapon->setDamage(30.0f);
-			}
+			// Build the enemy directly in its unique_ptr (no temporary copy)
+			auto enemy = std::make_unique<Entity::Enemy>(
+				x, y, 50.0f * difficultyMult, 50.0f * difficultyMult, 50.0f * difficultyMult, 2.0f, armor);
 
-			Entity::Enemy newEnemy{ x, y, 50.0f * difficultyMult, 50.0f * difficultyMult, 50.0f * difficultyMult, 2.0f, newArmor };
-			
-			// TODO: streamline
-			if (difficultyMult >= 3.0f) {
-				newEnemy.clean(); // clears the old bat texture that is loaded
-				newEnemy.setSprite(bossSprite);
-			}
+			// Shared texture owned by EntityManager, so enemies must never unload it themselves
+			enemy->setSprite(isBoss ? bossSprite : enemySprite);
 
-			enemies.push_back(std::make_unique<Entity::Enemy>(
-				 newEnemy
-			));
+			enemies.push_back(std::move(enemy));
 		}
 
-		weaponEnemies(eWeapon);
+		weaponEnemies(enemyWeapon);
+	}
+
+	Inventory::Weapon* givePlayerWeapon(Entity::Player* player, int itemID) {
+		if (player == nullptr) return nullptr;
+
+		// Replace (and free) whatever weapon we handed out before
+		delete playerWeapon;
+		playerWeapon = dynamic_cast<Inventory::Weapon*>(Inventory::ItemRegistry::createItem(itemID));
+
+		player->setWeapon(playerWeapon);
+		if (playerWeapon) player->setAtkSpd(playerWeapon->getAttackSpeed());
+		return playerWeapon;
 	}
 
 	void clearEnemies() {
@@ -176,27 +193,36 @@ namespace EntityManager {
 		return true;
 	}
 
-	void clear() {
-		// TODO: one of the memory leaks is here, because the vector isnt cleared of the pointed textures
-		// UPDATE: Enemies have been taken care of, all tahts left is the player and NPCs
-
-		// clear all enemies textures (dead or alive)
-		for (auto& enemy : enemies) {
-			enemy->clean();
+	static void unloadTexture(AEGfxTexture*& tex) {
+		if (tex != nullptr) {
+			AEGfxTextureUnload(tex);
+			tex = nullptr;
 		}
+	}
 
-		entities.clear();	// Clear out the vector
+	// Releases everything init(), spawnEnemies() and givePlayerWeapon() created.
+	void clear() {
+		// Enemies only borrow the shared textures and weapon, so just drop them.
+		// (Previously they were left in the vector, so a room that didn't spawn
+		// enemies still "had" the last room's enemies.)
+		enemies.clear();
 
+		// Player and NPCs own their sprite textures (NPCs load theirs in init())
+		for (auto& pair : entities) {
+			pair.second->clean();
+		}
+		entities.clear();
+
+		// Entities are gone, so nothing points at these any more
+		unloadTexture(bossSprite);
+		unloadTexture(enemySprite);
+		delete playerWeapon;
+		playerWeapon = nullptr;
+		delete enemyWeapon;
+		enemyWeapon = nullptr;
+
+		// Also unloads "playerAttackSpritesheet" and the player's spritesheet
 		SpriteManager::clear();
-
-		// clear the spritesheet "playerAttackSpritesheet"
-		SpriteManager::unload("playerAttackSpritesheet");
-
-		// clear out the boss texture
-		//if (bossSprite != nullptr) {
-		//	AEGfxTextureUnload(bossSprite);
-		//	bossSprite = nullptr;
-		//}
 	}
 }
 
