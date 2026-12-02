@@ -6,8 +6,8 @@
 
 #include "AEEngine.h"
 #include "PauseMenu.hpp"
-#include "../../GameStateManager.hpp"
-#include "../../Managers/UIManager.hpp"
+#include "GameStateManager.hpp"
+#include "Managers/UIManager.hpp"
 
 
 bool isPaused = false;

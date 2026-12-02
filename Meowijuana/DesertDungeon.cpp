@@ -5,13 +5,13 @@
  */
 
 
-#include "../../pch.h"
-#include "../../GameStateManager.hpp"
-#include "../../Graphics.hpp"
-#include "../../Managers/SpriteManager.hpp"
-#include "../../Managers/EntityManager.hpp"
-#include "../../PauseMenu.hpp"
-#include "../../Settings.hpp"
+#include "pch.h"
+#include "GameStateManager.hpp"
+#include "Graphics.hpp"
+#include "Managers/SpriteManager.hpp"
+#include "Managers/EntityManager.hpp"
+#include "PauseMenu.hpp"
+#include "Settings.hpp"
 #include "World.hpp"
 #include "NewDungeon.hpp"
 #include "TutorialDungeon.hpp"

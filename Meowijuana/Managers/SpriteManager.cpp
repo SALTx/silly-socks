@@ -1,6 +1,6 @@
 ﻿#include "../pch.h"
 #include "SpriteManager.hpp"
-#include "../../World.hpp"
+#include "../World.hpp"
 #include "../Graphics.hpp"
 
 

@@ -8,16 +8,16 @@
 #include "pch.h"
 #include "TutorialDungeon.hpp"
 
-#include "../../Graphics.hpp"
-#include "../../Tiles.hpp"
-#include "../../Entity.hpp"
-#include "../../DungeonManager.hpp"
-#include "../../Managers/EntityManager.hpp"
-#include "../../Managers/UIManager.hpp"
-#include "../../World.hpp"
-#include "../../GameStateManager.hpp"
-#include "../../PauseMenu.hpp"
-#include "../../Settings.hpp"
+#include "Graphics.hpp"
+#include "Tiles.hpp"
+#include "Entity.hpp"
+#include "DungeonManager.hpp"
+#include "Managers/EntityManager.hpp"
+#include "Managers/UIManager.hpp"
+#include "World.hpp"
+#include "GameStateManager.hpp"
+#include "PauseMenu.hpp"
+#include "Settings.hpp"
 
 // Externs for Inventory
 extern UI_Elements::PlayerInventory inv;

@@ -9,7 +9,7 @@
 
 #include "Graphics.hpp"
 #include "Inventory.hpp"
-#include "../../Managers/SpriteManager.hpp"
+#include "Managers/SpriteManager.hpp"
 
 
 namespace Entity {

@@ -5,17 +5,17 @@
  */
 
 
-#include "../../pch.h"
+#include "pch.h"
 #include "RespawnArea.hpp"
 
-#include "../../GameStateManager.hpp"
-#include "../../Graphics.hpp"
-#include "../../Tiles.hpp"
-#include "../../Entity.hpp"
-#include "../../Managers/EntityManager.hpp"
-#include "../../World.hpp"
-#include "../../Settings.hpp"
-#include "../../Managers/SpriteManager.hpp"
+#include "GameStateManager.hpp"
+#include "Graphics.hpp"
+#include "Tiles.hpp"
+#include "Entity.hpp"
+#include "Managers/EntityManager.hpp"
+#include "World.hpp"
+#include "Settings.hpp"
+#include "Managers/SpriteManager.hpp"
 
 
 // Externs for Inventory

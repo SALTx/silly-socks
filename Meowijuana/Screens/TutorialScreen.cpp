@@ -4,7 +4,7 @@
 #include "../Graphics.hpp"
 #include "../Entity.hpp"
 #include "../UI_Elements/UI_Elements.hpp"
-#include "../../Managers/EntityManager.hpp"
+#include "../Managers/EntityManager.hpp"
 #include "../Settings.hpp"
 
 extern UI_Elements::PlayerInventory inv;

@@ -10,9 +10,9 @@
 #include "../Graphics.hpp"
 #include "FarmScreen.hpp"
 #include "../Managers/EntityManager.hpp"
-#include "../../World.hpp"
+#include "../World.hpp"
 #include "../Settings.hpp"
-#include "../../Managers/UIManager.hpp"
+#include "../Managers/UIManager.hpp"
 
 bool firstLoad = true;
 bool firstDungeon = true;

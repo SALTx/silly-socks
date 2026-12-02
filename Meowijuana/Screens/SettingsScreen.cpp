@@ -6,12 +6,12 @@
 
 #include "../pch.h"
 
-#include "../../GameStateManager.hpp"
+#include "../GameStateManager.hpp"
 #include "../Graphics.hpp"
 #include "SettingsScreen.hpp"
 #include "../UI_Elements/UI_Elements.hpp"
 #include "../AudioManager.hpp"
-#include "../../Managers/UIManager.hpp"
+#include "../Managers/UIManager.hpp"
 #include "../PauseMenu.hpp"
 #include "../Settings.hpp"
 
