@@ -314,7 +314,7 @@ namespace UI_Elements {
 		bool findItem(Entity::Player& player, int check);
 		int findItemCount(Entity::Player& player, int check);
 		bool isEmpty(Entity::Player& player);
-		void giveItem(Entity::Player& player, int itemID, int itemCount);
+		bool giveItem(Entity::Player& player, int itemID, int itemCount);
 
 		void saveInventory(Entity::Player* player, GameData& gameData);
 		void loadInventory(Entity::Player* player, GameData& gameData);

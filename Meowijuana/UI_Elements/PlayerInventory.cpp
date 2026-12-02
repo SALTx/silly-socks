@@ -204,32 +204,10 @@ UI_Elements::PlayerInventory::~PlayerInventory() {
 	playerRef = nullptr;
 }
 
-void UI_Elements::PlayerInventory::giveItem(Entity::Player& player, int itemID, int itemCount)
+// The inventory belongs to the player, so the logic lives in Player::giveItem.
+bool UI_Elements::PlayerInventory::giveItem(Entity::Player& player, int itemID, int itemCount)
 {
-	// First pass: try to stack onto existing item
-	for (int i = 0; i < player.getInventorySize(); i++)
-	{
-		Inventory::Item* item = player.getInventoryItem(i);
-		if (item != nullptr && item->getID() == itemID)
-		{
-			item->setCount(item->getCount() + itemCount);
-			return;
-		}
-	}
-
-	// Second pass: no existing stack found, place in first empty slot
-	for (int i = 0; i < player.getInventorySize(); i++)
-	{
-		if (player.getInventoryItem(i) == nullptr)
-		{
-			Inventory::Item* item = Inventory::ItemRegistry::createItem(itemID);
-			item->setCount(itemCount);
-			player.setInventoryItem(i, item);
-			return;
-		}
-	}
-
-	// Inventory is full - handle if needed
+	return player.giveItem(itemID, itemCount);
 }
 
 bool UI_Elements::PlayerInventory::findItem(Entity::Player& player, int check)
