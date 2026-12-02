@@ -100,11 +100,8 @@ void TutorialDungeon_Initialize() {
         World::restartLevels[2] = false;
     }
 
-    Inventory::Weapon* pWeapon = dynamic_cast<Inventory::Weapon*>(Inventory::ItemRegistry::createItem(Inventory::ItemID::CARROT_SWORD));
-    if (pWeapon) {
-        localPlayer->setWeapon(pWeapon);
-        localPlayer->setAtkSpd(pWeapon->getAttackSpeed());
-    }
+    // EntityManager owns the sword and frees it in EntityManager::clear()
+    EntityManager::givePlayerWeapon(localPlayer, Inventory::ItemID::CARROT_SWORD);
 
     tutPopup = UIManager::create<UI_Elements::PopupBox>("tutPopup", 120.0f, -80.0f, 500.0f, 250.0f, "You have cleared the tutorial!", "You will be on your own now", "Please explore the dungeons and save the world!");
     tutPopup->setOnDismiss([]() {

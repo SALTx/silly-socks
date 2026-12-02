@@ -72,7 +72,7 @@ void RespawnArea_Initialize() {
 	auto* soroor = EntityManager::getNPC("soroor");
 	soroor->setPosition(200, 300);
 	soroor->setCharName("Soroor");
-	soroor->setSprite(AEGfxTextureLoad("Assets/Images/Entities/Soroor_Stationary.png"));
+	// (sprite is already set by EntityManager::init(); loading it again here leaked the first one)
 
 
 	// check if this works btw
@@ -251,10 +251,7 @@ void RespawnArea_Unload() {
 	indicatorRespawn = nullptr;
 
 
-	auto* soroor = EntityManager::getNPC("soroor");
-	if (soroor && soroor->getSprite()) {
-		AEGfxTextureUnload(soroor->getSprite());
-	}
+	// Soroor's texture is unloaded by EntityManager::clear() (it loaded it in init()).
 
 	AEGfxTextureUnload(respawnDungeon);
 	respawnDungeon = nullptr;

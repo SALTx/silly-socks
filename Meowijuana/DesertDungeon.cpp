@@ -65,7 +65,6 @@ void DesertDungeon_Initialize() {
 	grid.initMapTexture();
 	grid.initTextureBox();*/
 
-	EntityManager::init();
 	desertDungeonState.localPlayer = EntityManager::getPlayer("player");
 
 	inv.setPlayer(EntityManager::getPlayer("player"));
@@ -101,11 +100,8 @@ void DesertDungeon_Initialize() {
 	desertDungeonState.localPlayer->setPosition(0.0f, 350.0f);
 
 	// Give the player a weapon
-	desertDungeonState.pWeapon = dynamic_cast<Inventory::Weapon*>(Inventory::ItemRegistry::createItem(Inventory::ItemID::CARROT_SWORD));
-	if (desertDungeonState.pWeapon) {
-		desertDungeonState.localPlayer->setWeapon(desertDungeonState.pWeapon);
-		desertDungeonState.localPlayer->setAtkSpd(desertDungeonState.pWeapon->getAttackSpeed());
-	}
+	// EntityManager owns the sword and frees it in EntityManager::clear()
+	desertDungeonState.pWeapon = EntityManager::givePlayerWeapon(desertDungeonState.localPlayer, Inventory::ItemID::CARROT_SWORD);
 }
 
 void DesertDungeon_Update() {

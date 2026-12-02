@@ -60,11 +60,8 @@ void NewDungeon_Initialize() {
 	EntityManager::spawnEnemies(3, 400.0f, 200.0f, 2.0f);
 
 	// give the player a weapon
-	pWeapon = dynamic_cast<Inventory::Weapon*>(Inventory::ItemRegistry::createItem(Inventory::ItemID::CARROT_SWORD));
-	if (pWeapon) {
-		localPlayer->setWeapon(pWeapon);
-		localPlayer->setAtkSpd(pWeapon->getAttackSpeed());
-	}
+	// EntityManager owns the sword and frees it in EntityManager::clear()
+	pWeapon = EntityManager::givePlayerWeapon(localPlayer, Inventory::ItemID::CARROT_SWORD);
 
 	if (!newDungeonState.cleared) {
 		// disable the way back.
