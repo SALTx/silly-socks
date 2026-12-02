@@ -642,18 +642,28 @@ namespace Entity {
 		if (!playerSpotted) {
 			// Wander behavior
 			if (!walking) {
-				Path::Vect set = {0,0};
-				endAtX = x + set.x;
-				endAtY = y + set.y;
+				Path::Vect offset = Path::randPoint();
+
+				// Keep the target on screen, otherwise the enemy can wander out of the room
+				// and the room can never be cleared.
+				float maxX = AEGfxGetWindowWidth() * 0.5f - width * 0.5f;
+				float maxY = AEGfxGetWindowHeight() * 0.5f - height * 0.5f;
+				endAtX = std::clamp(x + offset.x, -maxX, maxX);
+				endAtY = std::clamp(y + offset.y, -maxY, maxY);
+
 				walking = true;
 				waited = 0.0f;
 			}
+
+			// Wander slower than the chase speed, so it's obvious when an enemy has spotted you
+			float wanderSpeed = speed * 0.5f;
+
 			float dirX = endAtX - x;
 			float dirY = endAtY - y;
 			float dist = sqrtf(dirX * dirX + dirY * dirY);
-			if (dist > speed) {
-				deltaX = (dirX / dist) * speed;
-				deltaY = (dirY / dist) * speed;
+			if (dist > wanderSpeed) {
+				deltaX = (dirX / dist) * wanderSpeed;
+				deltaY = (dirY / dist) * wanderSpeed;
 			}
 			else {
 				waited += deltaTime;

@@ -9,7 +9,8 @@
 
 namespace Path {
 	Vect randPoint() {
-		float direction = static_cast<float>(AERandFloat() * 360.0f);
+		// AECos/AESin take radians, so convert the random angle
+		float direction = AEDegToRad(AERandFloat() * 360.0f);
 		float distance = static_cast<float>(AERandFloat() * 200.0f);
 
 		// move in a random direction for a random distance
