@@ -14,7 +14,7 @@
 #include "LevelSystem.hpp"
 #include "Inventory.hpp"
 #include "World.hpp"
-#include "../../Managers/SpriteManager.hpp"
+#include "Managers/SpriteManager.hpp"
 
 namespace Entity {
 
@@ -32,7 +32,6 @@ namespace Entity {
 		float maxHp;
 		float speed;
 		float armor;
-		UI_Elements::ProgressBar healthBar;
 
 		// movement vars
 		bool isWalking = false;
@@ -128,8 +127,7 @@ namespace Entity {
 		bool isAlive() const { return hp > 0; }
 
 
-		// Health bar management
-		void updateHealthBar();
+		// Health bar
 		void drawHealthBar();
 
 		// More attack

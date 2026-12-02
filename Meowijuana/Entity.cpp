@@ -24,7 +24,7 @@ namespace Entity {
 
 	Entity::Entity(float posX, float posY, float w, float h, float health, float spd, float arm)
 		: x(posX), y(posY), width(w), height(h), hp(health), maxHp(health), speed(spd), armor(arm), sprite(nullptr),
-		healthBar(0.0f, 0.0f, w, 10.0f, &health, 0.0f, health, Shapes::CORNER), isDead(false), holdingWeapon(false) {
+		isDead(false), holdingWeapon(false) {
 
 	}
 
@@ -38,7 +38,6 @@ namespace Entity {
 
 	void Entity::setHp(float health) {
 		hp = (health > maxHp) ? maxHp : ((health < 0) ? 0 : health);
-		updateHealthBar();
 	}
 
 	void Entity::setSpeed(float spd) {
@@ -61,24 +60,14 @@ namespace Entity {
 		atkCD = CD;
 	}
 
-	void Entity::updateHealthBar() {
-		healthBar.setValue(hp);
-	}
-
+	// Draws the bar directly from hp/maxHp, so there is no separate health bar state to keep in sync.
 	void Entity::drawHealthBar() {
 		// set render mode to color
 		AEGfxSetRenderMode(AE_GFX_RM_COLOR);
 
-		// Update health bar value
-		healthBar.setValue(hp);
-
 		// Position health bar above entity
 		float barX = x - width * 0.5f;
 		float barY = y + height * 0.5f + 10.0f;
-
-		// ProgressBar::draw() now uses its internal position, 
-		// but we need to update position dynamically
-		// We'll call the overloaded version that accepts position
 
 		// Calculate filled width based on HP percentage
 		float fillPercentage = (maxHp > 0) ? (hp / maxHp) : 0.0f;
@@ -111,9 +100,6 @@ namespace Entity {
 
 		hp -= effectiveDamage;
 		if (hp < 0) hp = 0;
-
-		updateHealthBar();
-
 	}
 
 

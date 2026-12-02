@@ -20,12 +20,16 @@ namespace UI_Elements {
 	ProgressBar::ProgressBar(void)
 		: ProgressBar(0.0f, 0.0f, 100.0f, 10.0f, nullptr, 0.0f, 100.0f) {}
 
+	// `value` points at a float owned by someone else, and the default ctor leaves it null,
+	// so every access checks it first.
 	void ProgressBar::clampValue(void) {
+		if (value == nullptr) return;
 		if (*value < minValue) *value = minValue;
 		if (*value > maxValue) *value = maxValue;
 	}
 
 	void ProgressBar::setValue(float newValue) {
+		if (value == nullptr) return;
 		*value = newValue;
 	}
 
@@ -50,6 +54,7 @@ namespace UI_Elements {
 
 	// Improved draw with graphical render
 	void ProgressBar::draw(void) {
+		if (value == nullptr) return;
 		clampValue();
 		bool graphicalRender = (this->texture.primaryTexture != nullptr && this->texture.secondaryTexture != nullptr);
 
