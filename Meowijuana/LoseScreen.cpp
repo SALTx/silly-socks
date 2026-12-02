@@ -39,7 +39,7 @@ void Lose_Draw() {
 	Text::text("Click anywhere to return to main menu", 0.0f, -140.0f);
 
 	// Click anywhere to return to main menu
-	if (AEInputCheckTriggered(AEVK_LBUTTON) || AEInputCheckTriggered(AEVK_E)) {
+	if (AEInputCheckTriggered(AEVK_LBUTTON) || AEInputCheckTriggered(AEVK_E) || AEInputCheckTriggered(AEVK_ESCAPE)) {
 		next = GS_MAIN_MENU;
 		World::ResetAllGameState();
 	}

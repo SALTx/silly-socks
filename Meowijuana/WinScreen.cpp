@@ -84,7 +84,7 @@ void Win_Draw() {
 	}
 
 	// Click anywhere to return to main menu
-	if (AEInputCheckTriggered(AEVK_LBUTTON) || AEInputCheckTriggered(AEVK_E)) {
+	if (AEInputCheckTriggered(AEVK_LBUTTON) || AEInputCheckTriggered(AEVK_E) || AEInputCheckTriggered(AEVK_ESCAPE)) {
 		next = GS_MAIN_MENU;
 		World::ResetAllGameState();
 	}

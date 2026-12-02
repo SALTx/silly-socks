@@ -80,6 +80,33 @@ void screenSwitcher(void) {
 
 }
 
+// Escape means "back out one level", which depends on where the player is.
+void handleEscape(bool canPause) {
+	// In gameplay, Esc toggles the pause menu (same as P)
+	if (canPause) {
+		isPaused = !isPaused;
+		return;
+	}
+
+	switch (current) {
+	case GS_MAIN_MENU:
+		next = GS_QUIT;			// top level: Esc leaves the game
+		break;
+
+	case GS_SETTINGS:
+		next = GS_BACK;			// same as the settings screen's back button
+		break;
+
+	case GS_WIN:
+	case GS_LOSE:
+		break;					// these screens handle Esc themselves, since leaving them also resets progress
+
+	default:
+		next = GS_MAIN_MENU;	// splash, credits, etc.
+		break;
+	}
+}
+
 // Helper function to initialize subsystem
 void InitSystems(int windowWidth, int windowHeight) {
 	Shapes::init();
@@ -200,7 +227,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
 
 			//pause logic
 			if (AEInputCheckTriggered(AEVK_ESCAPE)) {
-				next = GS_QUIT;
+				handleEscape(canPause);
 			}
 
 			if (AEInputCheckTriggered(AEVK_P) && canPause)
