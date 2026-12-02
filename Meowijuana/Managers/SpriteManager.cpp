@@ -394,7 +394,8 @@ namespace SpriteManager {
 	}
 
 	void init() {
-		spriteSheets.clear();
+		// Unload anything left over instead of just forgetting it (forgetting leaked the textures)
+		clear();
 		std::cout << "[SpriteManager] Initialized" << std::endl;
 	}
 

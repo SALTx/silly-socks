@@ -90,6 +90,9 @@ void Tutorial_Free()
 	auto* tutPlayer = EntityManager::getPlayer("player");
 	inv.saveInventory(tutPlayer, gameData);
 	inv.setPlayer(nullptr);
+
+	// Pairs with EntityManager::init() in Tutorial_Initialize
+	EntityManager::clear();
 }
 
 void Tutorial_Unload() {

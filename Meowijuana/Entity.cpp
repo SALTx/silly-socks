@@ -617,9 +617,8 @@ namespace Entity {
 
 		this->isDead = false;
 
-		// default skin
-		this->sprite = AEGfxTextureLoad("Assets/Images/Entities/Enemies/crab.png");
-
+		// No texture loaded here: EntityManager::spawnEnemies() gives every enemy a shared one.
+		// Loading per enemy meant one copy of crab.png per enemy, per room.
 	}
 
 	Enemy::Enemy(void)
