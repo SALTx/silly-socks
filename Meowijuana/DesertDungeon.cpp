@@ -150,21 +150,8 @@ void DesertDungeon_Update() {
 		Death::deathCounter = 3;
 	}
 
-	if (World::dungeonTracker[World::checkNum])
-	{
-		int count = 0;
-
-		for (int i = 0; i < World::checkNum; i++)
-		{
-			if (World::dungeonTracker[i] == false) break;
-			else count++;
-		}
-
-		if (count == World::checkNum + 1) // if all 3 stages clear, show win page
-		{
-			next = GS_WIN;
-		}
-	}
+	// No win check here: the farm checks all three dungeonTracker flags when it loads (Farm_Initialize),
+	// so clearing the desert and taking the red teleporter home is what triggers the win screen.
 
 	// update the boss entity
 	EntityManager::updateEnemies(*(desertDungeonState.localPlayer));
